@@ -118,37 +118,13 @@ These rules apply to **all agents in this project** (the orchestrator, the `unip
 
 Why these rules: in `dontAsk` mode, permission allow-list patterns match the **full command string**. Compound commands and shell redirects break pattern matching and the harness rejects them, blocking autonomous work. The constraint is mechanical, not stylistic.
 
-## GitHub Action setup (one-time)
+## AI PR review
 
-The PR-review workflow at [.github/workflows/claude-code-review.yml](.github/workflows/claude-code-review.yml) is gated so only `@uni-dev-lab/reviewers` members can spend Claude tokens. Three layers of defense:
-
-1. `workflow_dispatch` (built-in write-access gate).
-2. An `authorize` job that checks team membership via `gh api`.
-3. A `claude-review` job pinned to the `reviewers-only` GitHub environment, with `CLAUDE_CODE_OAUTH_TOKEN` scoped to that environment.
-
-To enable, run once:
-
-```bash
-# 1. Create the gated environment
-gh api -X PUT repos/uni-dev-lab/uniplan-web/environments/reviewers-only
-
-# 2. Add the Claude OAuth token AS AN ENVIRONMENT SECRET (not repo-wide)
-gh secret set CLAUDE_CODE_OAUTH_TOKEN \
-  --repo uni-dev-lab/uniplan-web \
-  --env reviewers-only
-
-# 3. Add the read:org PAT for team-membership checks AS A REPO SECRET
-gh secret set REVIEWERS_TEAM_READ_TOKEN \
-  --repo uni-dev-lab/uniplan-web
-```
-
-Optionally add `@uni-dev-lab/reviewers` as a required reviewer on the `reviewers-only` environment for an extra manual-approval gate (Settings → Environments → reviewers-only → Required reviewers).
-
-`REVIEWERS_TEAM_READ_TOKEN` must be a fine-grained PAT (or GitHub App installation token) with `read:org` scope on the `uni-dev-lab` org. The default `GITHUB_TOKEN` cannot read team membership, which is why a separate token is required.
+Merging requires one approval — either from a human with write access or from the built-in `github-actions[bot]` (code-owner review is not required, since the Actions bot can't be a code owner). Adding the `ready4review` label to a PR runs [.github/workflows/claude-code-review.yml](.github/workflows/claude-code-review.yml), which calls the org-wide shared workflow in `uni-dev-lab/.github` (`pull_request_target`, so the workflow and review rules always come from `main`), and every push re-runs it while the label stays on. It runs `/review-pr` and posts the result as the bot — APPROVE when there are no Critical/Important findings, otherwise a COMMENT review with inline comments. Stale approvals are dismissed on push. `CLAUDE_CODE_OAUTH_TOKEN` is an org secret.
 
 ## CI / Ownership
 
 `.github/CODEOWNERS` assigns everything to `@uni-dev-lab/reviewers`. There are two GitHub Actions workflows:
 
 - [ci.yml](.github/workflows/ci.yml) — "Angular CI", runs on every PR against `main` (working directory `uniplanWeb/`, Node version from `uniplanWeb/.nvmrc`): `npm ci` → `npm run lint` → `npm run test -- --no-watch --no-progress --browsers=ChromeHeadless --code-coverage` → `npm run build`. Lint, tests and build must all pass.
-- [claude-code-review.yml](.github/workflows/claude-code-review.yml) — the gated PR-review workflow described above.
+- [claude-code-review.yml](.github/workflows/claude-code-review.yml) — the AI PR review described above.
