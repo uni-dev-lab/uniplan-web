@@ -6,7 +6,7 @@
 - Angular Material 22 + CDK (theme: `azure-blue` prebuilt)
 - RxJS 7.8 — Observables/Subjects for async + cross-component state. **No TanStack Query, no Redux, no Zustand.** Angular `signal()` is used for local component state in some tables (e.g. `MajorTable`); cross-component state still goes through RxJS services.
 - TypeScript 6 in `strict` mode plus `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns`, `noFallthroughCasesInSwitch`. Angular templates run with `strictTemplates` + `strictInputAccessModifiers`.
-- Karma 6 + Jasmine 6 for unit tests. **No e2e runner is configured** — the README mentions `ng e2e` but no framework is wired up.
+- Karma 6 + Jasmine 6 for unit tests. **No e2e runner is configured**, so `ng e2e` does not work (the README says so).
 - ESLint (`angular-eslint` + `typescript-eslint`) via `npm run lint`, config in `uniplanWeb/eslint.config.js`.
 - SCSS for styles. Selector prefix `app-`.
 - Angular Router with lazy-loaded feature pages (see Routing below).

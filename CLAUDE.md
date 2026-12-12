@@ -21,7 +21,7 @@ Run from `uniplanWeb/`:
 | Single run (CI-style, no watch) | `npm test -- --no-watch --browsers=ChromeHeadless` |
 | Generate a component | `npx ng generate component features/<feature>/<name>` |
 
-There is no e2e runner configured — the README mentions `ng e2e` but no framework is wired up. Production budgets: initial bundle 500 kB warn / 1 MB error; per-component styles 4 kB / 8 kB. ESLint config lives in [eslint.config.js](uniplanWeb/eslint.config.js); `@typescript-eslint/no-explicit-any` is temporarily `"warn"` (see issue #99) — don't add new `any`.
+There is no e2e runner configured, so `ng e2e` does not work (the README says so). Production budgets: initial bundle 500 kB warn / 1 MB error; per-component styles 4 kB / 8 kB. ESLint config lives in [eslint.config.js](uniplanWeb/eslint.config.js); `@typescript-eslint/no-explicit-any` is temporarily `"warn"` (see issue #99) — don't add new `any`.
 
 ## Backend dependency
 
